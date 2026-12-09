@@ -58,6 +58,15 @@ Le pilote simule le redémarrage d’une instance de staging avec approbation du
 
 Le scénario utilise une horloge simulée et des identités de laboratoire. Le prototype contrôle l’intégrité de son journal HMAC avant l’export. Le validateur hors ligne contrôle la structure et la cohérence du fichier exporté.
 
+## Pilote BUILD de la v0.4
+
+```bash
+python pilot_build.py > build-evidence.json
+python validate.py build-evidence.json
+```
+
+Le pilote reprend le scénario `create-pr` pour la cible fictive `repo-staging`. Après approbation du propriétaire, il crée un brouillon dans un répertoire temporaire, relit le fichier pour vérifier son contenu et exporte les quatre objets `Evidence` de l’exécution simulée. La génération du brouillon s’effectue localement et sans accès réseau.
+
 ## Publication et licence
 
 Dépôt public : https://github.com/hubertmichel/agentic-enterprise-reference-model

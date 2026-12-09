@@ -6,17 +6,31 @@ from control_plane import ControlPlane
 
 ROOT=Path(__file__).parent
 
+def lab_control(path, bundle, *, principal, permission, owner, handlers, now):
+    tokens = {role: secrets.token_urlsafe(32) for role in ('admin', 'owner', 'agent')}
+    identities = {
+        'admin': {'id': 'registry-admin', 'role': 'admin'},
+        'owner': {'id': owner, 'role': 'human'},
+        'agent': {'id': principal, 'role': 'agent', 'permissions': [permission]},
+    }
+    credentials = {
+        hashlib.sha256(tokens[role].encode()).hexdigest(): identity
+        for role, identity in identities.items()
+    }
+    control = ControlPlane(path, credentials, secrets.token_bytes(32), handlers, clock=lambda: now)
+    control.install_registry(tokens['admin'], bundle)
+    return control, tokens
+
 def fixture(path):
     b=json.loads((ROOT/'examples/run-proposed.json').read_text()); action=b['objects'].pop()
     t=datetime.fromisoformat('2026-12-09T12:01:30+00:00').timestamp()
-    tokens={k:secrets.token_urlsafe(32) for k in ('admin','owner','agent')}
-    identities={'admin':{'id':'registry-admin','role':'admin'},'owner':{'id':'ops-owner','role':'human'},'agent':{'id':'demo-principal-sre','role':'agent','permissions':['workload.restart']}}
-    creds={hashlib.sha256(tokens[k].encode()).hexdigest():v for k,v in identities.items()}
     state={'calls':0,'healthy':False}
     def run(p): state['calls']+=1; state['healthy']=True; return {'simulated':True}
     h={('restart-workload',1):{'cost':10,'duration':30,'currency':'EUR','targets':lambda p:[p['instance']], 'execute':run,'verify':lambda p,r: state['healthy']}}
-    cp=ControlPlane(path,creds,secrets.token_bytes(32),h,clock=lambda:t)
-    cp.install_registry(tokens['admin'],b)
+    cp, tokens = lab_control(
+        path, b, principal='demo-principal-sre', permission='workload.restart',
+        owner='ops-owner', handlers=h, now=t,
+    )
     return cp,tokens,b,action,state
 
 if __name__=='__main__':
