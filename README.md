@@ -80,7 +80,7 @@ Le pilote prépare une réponse pour le dossier fictif `customer-case-01`. Le pr
 
 ## Raccordement à Knowledge Factory
 
-L’import local de Knowledge Factory reçoit le fichier Evidence et les faits expurgés du même cas. Il contrôle la cohérence du dossier et la présence de quatre résultats positifs pour l’approbation, l’autorisation, l’exécution et la vérification. Il produit une proposition qui référence l’action et l’empreinte SHA-256 du fichier de preuves. La proposition suit le circuit de revue des connaissances. Cette recette a été exécutée avec les trois scénarios fictifs.
+L’import local de Knowledge Factory reçoit le fichier Evidence et les faits expurgés du même cas. Il contrôle la cohérence du dossier et la présence de quatre résultats positifs pour l’approbation, l’autorisation, l’exécution et la vérification. Il produit une proposition qui référence l’action et l’empreinte SHA-256 du fichier de preuves. La proposition suit le circuit de revue des connaissances. Voir [la procédure de recette et les empreintes des trois scénarios fictifs](specification/AERM-v04-qualification.md).
 
 ## Publication et licence
 
