@@ -82,6 +82,19 @@ Le pilote prépare une réponse pour le dossier fictif `customer-case-01`. Le pr
 
 L’import local de Knowledge Factory reçoit le fichier Evidence et les faits expurgés du même cas. Il contrôle la cohérence du dossier et la présence de quatre résultats positifs pour l’approbation, l’autorisation, l’exécution et la vérification. Il produit une proposition qui référence l’action et l’empreinte SHA-256 du fichier de preuves. La proposition suit le circuit de revue des connaissances. Voir [la procédure de recette et les empreintes des trois scénarios fictifs](specification/AERM-v04-qualification.md).
 
+## Rapport d’assurance des preuves
+
+```bash
+python pilot_run.py > run-evidence.json
+python pilot_build.py > build-evidence.json
+python pilot_business.py > business-evidence.json
+python assurance.py run-evidence.json build-evidence.json business-evidence.json > assurance.json
+```
+
+Le rapport valide chaque dossier AERM, compte les preuves par action et signale les refus, rejets et échecs déclarés. Le statut du dossier est `invalid` si la validation échoue, `failed` si une preuve est négative, `pending` si une action reste à exécuter ou si le dossier ne contient aucune action, et `passed` si toutes les actions sont exécutées avec des résultats positifs. La commande renvoie un code non nul si un dossier a un statut autre que `passed`.
+
+Les intervalles sont calculés à partir des horodatages déclarés dans les preuves. Pour les pilotes, ces horodatages proviennent d’une horloge simulée. La validation porte sur la structure et la cohérence du dossier.
+
 ## Publication et licence
 
 Dépôt public : https://github.com/hubertmichel/agentic-enterprise-reference-model
