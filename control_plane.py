@@ -5,6 +5,7 @@ import hashlib, hmac, json, secrets, sqlite3, time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from copy import deepcopy
+from operational_metrics import summarize_events
 from validate import validate, digest, dt, key
 
 
@@ -179,42 +180,56 @@ class ControlPlane:
             self._audit(c,'execution.reserved',digest=s['digest'],revision=rev,principal=identity['id'],permit_id=nonce)
         # Reservation is durable before invoking the side effect. No automatic retry.
         # This sample only runs simulated handlers; a crash leaves an unresolved reservation.
+        started = time.perf_counter_ns()
         try:
             result=h['execute'](deepcopy(s['parameters'])); execution='SUCCEEDED'
         except Exception:
             result=None; execution='FAILED'
+        execution_duration = time.perf_counter_ns() - started
         try:
             result_digest = sha(result)
         except (TypeError, ValueError, RecursionError):
             result_digest = None
-        try:
-            verified = (
-                execution == 'SUCCEEDED'
-                and result_digest is not None
-                and h['verify'](deepcopy(s['parameters']), deepcopy(result)) is True
-            )
-        except Exception:
-            verified=False
+        verified = False
+        verification_duration = None
+        if execution == 'SUCCEEDED' and result_digest is not None:
+            started = time.perf_counter_ns()
+            try:
+                verified = h['verify'](deepcopy(s['parameters']), deepcopy(result)) is True
+            except Exception:
+                verified = False
+            verification_duration = time.perf_counter_ns() - started
         with self.tx() as c:
             receipt = self._audit(
                 c, 'execution.result', digest=s['digest'], execution=execution,
                 verified=verified, result_digest=result_digest,
+                execution_duration_ns=execution_duration,
+                verification_duration_ns=verification_duration,
             )
         return {'status':'VERIFIED' if verified else 'ESCALATE','execution':execution,'evidence':receipt}
 
     def verify_audit(self):
         with self.tx() as c:
-            previous=''; seq=0
-            for row in c.execute('SELECT * FROM audit ORDER BY seq'):
-                seq+=1
-                if row['seq'] != seq or row['previous'] != previous:
+            return self._verify_audit(c)
+
+    def _verify_audit(self, connection):
+        previous = ''
+        for seq, row in enumerate(connection.execute('SELECT * FROM audit ORDER BY seq'), start=1):
+            if row['seq'] != seq or row['previous'] != previous:
+                return False
+            try:
+                body = json.loads(row['body'])
+                expected_mac = self._mac([seq, previous, body])
+                if not hmac.compare_digest(row['mac'], expected_mac):
                     return False
-                try:
-                    body = json.loads(row['body'])
-                    expected_mac = self._mac([seq, previous, body])
-                    if not hmac.compare_digest(row['mac'], expected_mac):
-                        return False
-                except (TypeError, ValueError):
-                    return False
-                previous=row['mac']
-            return True
+            except (TypeError, ValueError):
+                return False
+            previous = row['mac']
+        return True
+
+    def operational_metrics(self):
+        with self.tx() as c:
+            if not self._verify_audit(c):
+                raise ValueError('Cannot report metrics from an invalid audit journal')
+            events = (json.loads(row['body']) for row in c.execute('SELECT body FROM audit'))
+            return summarize_events(events)

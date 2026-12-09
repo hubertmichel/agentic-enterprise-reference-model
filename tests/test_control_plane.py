@@ -70,6 +70,38 @@ class ControlPlaneTests(unittest.TestCase):
         self.assertCountEqual(result,['VERIFIED','DENIED']); self.assertEqual(self.state['calls'],1)
     def test_verifier_failure(self):
         self.cp.handlers[('restart-workload',1)]['verify']=lambda p,r:False; self.assertEqual(self.execute(self.decide()['permit'])['status'],'ESCALATE')
+        self.assertEqual(self.cp.operational_metrics()['executions']['escalated'], 1)
+    def test_operational_metrics_count_results_and_measure_callbacks(self):
+        permit = self.decide()['permit']
+        with patch('control_plane.time.perf_counter_ns', side_effect=(100, 145, 200, 212)):
+            self.assertEqual(self.execute(permit)['status'], 'VERIFIED')
+        self.assertEqual(self.execute(permit)['status'], 'DENIED')
+
+        report = self.cp.operational_metrics()
+        self.assertEqual(report['decisions'], {'ALLOW': 1, 'REQUIRE_APPROVAL': 0, 'DENY': 0})
+        self.assertEqual(
+            report['executions'],
+            {'reserved': 1, 'denied': 1, 'verified': 1, 'escalated': 0, 'without_result': 0},
+        )
+        self.assertEqual(
+            report['durations'],
+            {
+                'execution': {'samples': 1, 'total_ns': 45, 'max_ns': 45},
+                'verification': {'samples': 1, 'total_ns': 12, 'max_ns': 12},
+            },
+        )
+    def test_metrics_keep_legacy_counts_and_show_reservations_without_result(self):
+        with self.cp.tx() as c:
+            self.cp._audit(c, 'execution.reserved', permit_id='legacy-permit')
+            self.cp._audit(c, 'execution.result', execution='SUCCEEDED', verified=True)
+            self.cp._audit(c, 'execution.reserved', permit_id='pending-permit')
+        report = self.cp.operational_metrics()
+        self.assertEqual(report['executions']['verified'], 1)
+        self.assertEqual(report['executions']['without_result'], 1)
+        self.assertEqual(
+            report['durations']['execution'],
+            {'samples': 0, 'total_ns': 0, 'max_ns': None},
+        )
     def test_unserializable_result_is_escalated_and_audited(self):
         handler = self.cp.handlers[('restart-workload', 1)]
         simulate = handler['execute']
@@ -97,6 +129,8 @@ class ControlPlaneTests(unittest.TestCase):
         self.assertEqual(self.state['calls'], 1)
     def test_audit_tamper(self):
         self.decide(); c=sqlite3.connect(self.cp.path); c.execute("UPDATE audit SET body='{}' WHERE seq=1"); c.commit(); c.close(); self.assertFalse(self.cp.verify_audit())
+        with self.assertRaisesRegex(ValueError, 'invalid audit journal'):
+            self.cp.operational_metrics()
     def test_audit_malformed_body(self):
         for body in ('{', None):
             with self.subTest(body=body):

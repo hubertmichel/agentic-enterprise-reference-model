@@ -4,7 +4,7 @@
 - v0.2 : contrats, exemples fictifs, validation locale et CI à exécuter après import.
 - v0.3 : prototype local Control Plane livré ; intégration IAM, contrôle distribué et audit externe à réaliser avant production.
 - v0.4 : pilotes locaux RUN, BUILD et BUSINESS avec export Evidence et import expérimental dans Knowledge Factory pour préparer des propositions de connaissances.
-- v0.5 : rapport d’assurance hors ligne pour les exports Evidence, puis mesures d’exploitation et validation de la boucle d’apprentissage.
+- v0.5 : rapport d’assurance hors ligne pour les exports Evidence, mesures d’exploitation du Control Plane local et validation de la boucle d’apprentissage.
 - v0.9 : revue externe, interopérabilité et recette multi-domaines.
 - v1.0 : spécification stabilisée, guide d'adoption et gouvernance du référentiel.
 
