@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2026-12-09 — pilotes locaux
+
+- Pilotes RUN, BUILD et BUSINESS avec approbation A3, permis à usage unique, vérification de l’action et contrôle du refus de rejeu.
+- Export JSON reproductible de l’action et de quatre objets Evidence. Les exports utilisent les contrats AERM v0.2.
+- Import expérimental des trois dossiers Evidence dans Knowledge Factory pour préparer des propositions traçables à soumettre à la revue.
+- Validation des exports des trois pilotes dans GitHub Actions.
+
 ## 0.3.1 — 2026-12-09 — durcissement du prototype
 
 - Copie profonde des actions à l’entrée des opérations d’approbation, de décision et d’exécution.

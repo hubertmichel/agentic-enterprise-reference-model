@@ -13,6 +13,13 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python demo_control_plane.py
+      - name: Validate pilot evidence exports
+        run: |
+          for pilot in run build business; do
+            export_path="$RUNNER_TEMP/$pilot-evidence.json"
+            python "pilot_$pilot.py" > "$export_path"
+            python validate.py "$export_path"
+          done
       - run: |
           for example in examples/*.json; do
             python validate.py "$example"
