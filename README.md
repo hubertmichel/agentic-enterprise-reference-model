@@ -8,16 +8,38 @@ L'agent opère. L'humain gouverne. L'entreprise apprend.
 
 L'AERM traduit le Manifeste de l'entreprise agentique en une architecture logique indépendante des éditeurs. La v0.2 formalise dix objets, leurs contrats JSON Schema (Draft 2020-12), leur assemblage et des règles de cohérence vérifiables hors ligne. Elle ne contient pas de moteur d'autorisation de production.
 
-## État du dépôt
+## Démarrage rapide
 
-Initialisation documentaire. L'archive v0.2.0 a été validée localement (23 tests), mais ses sources, schémas, exemples et workflow ne sont pas encore importés dans ce dépôt. Aucun test distant n'a encore été exécuté.
+Python 3.11+ recommandé. Dans ce répertoire :
+
+```bash
+python -m venv .venv
+# Linux/macOS : source .venv/bin/activate
+# Windows PowerShell : .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python validate.py examples/run-proposed.json
+python validate.py examples/run-executed.json
+python validate.py examples/build-executed.json
+python validate.py examples/business-executed.json
+```
+
+Une sortie `VALID` signifie uniquement que les données fournies respectent les contraintes implémentées. Elle ne confère aucune permission, ne vérifie aucune signature et ne déclenche aucune action. Tous les exemples sont fictifs.
 
 ## Documentation
 
-- [Manifeste](MANIFESTO.md)
-- [Roadmap](ROADMAP.md)
-- [Changelog](CHANGELOG.md)
+- [Manifeste : douze principes](MANIFESTO.md)
+- [Architecture logique et invariants](specification/AERM-Core.md)
+- [Contrats et métamodèle](specification/AERM-Contracts.md)
+- [Autonomie, contrôle et limites](specification/AERM-Control-Plane.md)
+- [Roadmap et intégration des accélérateurs](ROADMAP.md)
+- [Diagrammes Mermaid](diagrams/architecture.md)
+- [Journal des changements](CHANGELOG.md)
 
-## Licence
+Les schémas sont dans `schemas/`, les exemples dans `examples/` et les tests dans `tests/`. Le workflow CI s'exécute sur push et pull request sur GitHub.
 
-Aucune licence open source n'est accordée à ce stade. Les licences du texte et du code restent à confirmer par l'auteur.
+## Publication et licence
+
+Dépôt public : https://github.com/hubertmichel/agentic-enterprise-reference-model
+
+Aucune licence open source n’est accordée à ce stade. Les licences du texte et du code restent à confirmer par l’auteur.

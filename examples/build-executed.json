@@ -1,0 +1,360 @@
+{
+  "apiVersion": "aerm.planete-it/v0.2",
+  "objects": [
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Intent",
+      "metadata": {
+        "id": "build-intent",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "objective": "Préparer une Pull Request de correction",
+        "domain": "BUILD",
+        "successCriteria": [
+          "draft-created",
+          "no-external-publication"
+        ],
+        "createdAt": "2026-12-09T12:00:00Z"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Agent",
+      "metadata": {
+        "id": "build-agent",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "principalId": "demo-principal-build",
+        "status": "active",
+        "role": "Préparer une Pull Request de correction"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Capability",
+      "metadata": {
+        "id": "create-pr",
+        "version": 1
+      },
+      "spec": {
+        "owner": "platform-owner",
+        "description": "Préparer une Pull Request de correction",
+        "effect": "write",
+        "risk": "low",
+        "reversibility": "compensatable",
+        "environments": [
+          "staging"
+        ],
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target"
+          ],
+          "properties": {
+            "target": {
+              "const": "repo-staging"
+            }
+          }
+        },
+        "requiredPermission": "repo.pr.create",
+        "compensation": "Supprimer le brouillon non publié après validation"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Policy",
+      "metadata": {
+        "id": "build-policy",
+        "version": 1
+      },
+      "spec": {
+        "owner": "security-owner",
+        "status": "active",
+        "effect": "cap-autonomy",
+        "environments": [
+          "staging"
+        ],
+        "capabilities": [],
+        "maximumLevel": "A4",
+        "rationale": "Préautorisation bornée"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Delegation",
+      "metadata": {
+        "id": "build-delegation",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "intent": {
+          "id": "build-intent",
+          "version": 1
+        },
+        "agent": {
+          "id": "build-agent",
+          "version": 1
+        },
+        "scope": {
+          "environment": "staging",
+          "resources": [
+            "repo-staging"
+          ]
+        },
+        "allowedCapabilities": [
+          {
+            "id": "create-pr",
+            "version": 1
+          }
+        ],
+        "deniedCapabilities": [],
+        "policies": [
+          {
+            "id": "build-policy",
+            "version": 1
+          }
+        ],
+        "maximumLevel": "A3",
+        "validFrom": "2026-12-09T12:00:00Z",
+        "validUntil": "2026-12-10T12:00:00Z",
+        "status": "active",
+        "budgets": {
+          "maxAttempts": 1,
+          "maxDurationSeconds": 300,
+          "maxAffectedResources": 1,
+          "maxCostMinorUnits": 100,
+          "currency": "EUR"
+        },
+        "approval": {
+          "requiredEnvironments": [
+            "production"
+          ],
+          "requireForIrreversible": true
+        },
+        "verification": {
+          "verifierId": "health-monitor",
+          "criteria": [
+            "draft-created",
+            "no-external-publication"
+          ],
+          "windowSeconds": 120
+        },
+        "escalationOwner": "ops-owner"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "KnowledgeAsset",
+      "metadata": {
+        "id": "build-guide",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "title": "Guide de préparation de brouillon",
+        "status": "approved",
+        "classification": "internal",
+        "source": "urn:demo:runbook:1",
+        "contentDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reviewer": "independent-reviewer",
+        "reviewedAt": "2026-12-09T12:00:00Z",
+        "validUntil": "2026-12-10T12:00:00Z"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Context",
+      "metadata": {
+        "id": "build-context",
+        "version": 1
+      },
+      "spec": {
+        "intent": {
+          "id": "build-intent",
+          "version": 1
+        },
+        "knowledgeAssets": [
+          {
+            "id": "build-guide",
+            "version": 1
+          }
+        ],
+        "observedAt": "2026-12-09T12:00:00Z",
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Action",
+      "metadata": {
+        "id": "build-action",
+        "version": 1
+      },
+      "spec": {
+        "intent": {
+          "id": "build-intent",
+          "version": 1
+        },
+        "agent": {
+          "id": "build-agent",
+          "version": 1
+        },
+        "delegation": {
+          "id": "build-delegation",
+          "version": 1
+        },
+        "capability": {
+          "id": "create-pr",
+          "version": 1
+        },
+        "context": {
+          "id": "build-context",
+          "version": 1
+        },
+        "environment": "staging",
+        "resources": [
+          "repo-staging"
+        ],
+        "parameters": {
+          "target": "repo-staging"
+        },
+        "requestedLevel": "A3",
+        "requestedAt": "2026-12-09T12:01:00Z",
+        "idempotencyKey": "build-action",
+        "digest": "79b64f754bf8aa4e8f993cbb4fcc8621403282ef2f10000595414ec93f38960d",
+        "status": "executed"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Evidence",
+      "metadata": {
+        "id": "auth-001",
+        "version": 1
+      },
+      "spec": {
+        "action": {
+          "id": "build-action",
+          "version": 1
+        },
+        "actionDigest": "79b64f754bf8aa4e8f993cbb4fcc8621403282ef2f10000595414ec93f38960d",
+        "kind": "authorization",
+        "actorId": "control-plane",
+        "recordedAt": "2026-12-09T12:01:01Z",
+        "result": "allow",
+        "details": "Simulation : aucune opération réelle"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Evidence",
+      "metadata": {
+        "id": "exec-001",
+        "version": 1
+      },
+      "spec": {
+        "action": {
+          "id": "build-action",
+          "version": 1
+        },
+        "actionDigest": "79b64f754bf8aa4e8f993cbb4fcc8621403282ef2f10000595414ec93f38960d",
+        "kind": "execution",
+        "actorId": "executor",
+        "recordedAt": "2026-12-09T12:01:02Z",
+        "result": "succeeded",
+        "details": "Simulation : aucune opération réelle"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Evidence",
+      "metadata": {
+        "id": "verify-001",
+        "version": 1
+      },
+      "spec": {
+        "action": {
+          "id": "build-action",
+          "version": 1
+        },
+        "actionDigest": "79b64f754bf8aa4e8f993cbb4fcc8621403282ef2f10000595414ec93f38960d",
+        "kind": "verification",
+        "actorId": "health-monitor",
+        "recordedAt": "2026-12-09T12:03:02Z",
+        "result": "succeeded",
+        "details": "Simulation : aucune opération réelle"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "KnowledgeAsset",
+      "metadata": {
+        "id": "incident-learning",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "title": "Proposition de capitalisation du résultat",
+        "status": "candidate",
+        "classification": "internal",
+        "source": "urn:demo:incident:1",
+        "contentDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "validUntil": "2026-12-10T12:00:00Z"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "LearningEvent",
+      "metadata": {
+        "id": "learn-001",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "action": {
+          "id": "build-action",
+          "version": 1
+        },
+        "evidence": [
+          {
+            "id": "verify-001",
+            "version": 1
+          }
+        ],
+        "candidateKnowledge": {
+          "id": "incident-learning",
+          "version": 1
+        },
+        "status": "proposed",
+        "summary": "Capitaliser le contrôle du brouillon après revue."
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Evidence",
+      "metadata": {
+        "id": "build-approval",
+        "version": 1
+      },
+      "spec": {
+        "action": {
+          "id": "build-action",
+          "version": 1
+        },
+        "actionDigest": "79b64f754bf8aa4e8f993cbb4fcc8621403282ef2f10000595414ec93f38960d",
+        "kind": "human-approval",
+        "actorId": "ops-owner",
+        "recordedAt": "2026-12-09T12:01:00Z",
+        "result": "approved",
+        "details": "Approbation fictive pour illustration"
+      }
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.planete-it.example/aerm/v0.2/capability.schema.json",
+  "title": "Capability",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "aerm.planete-it/v0.2"
+    },
+    "kind": {
+      "const": "Capability"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[-.][a-z0-9]+)*$",
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "description",
+        "effect",
+        "risk",
+        "reversibility",
+        "environments",
+        "inputSchema",
+        "requiredPermission"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[-.][a-z0-9]+)*$",
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "effect": {
+          "enum": [
+            "read",
+            "write"
+          ]
+        },
+        "risk": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "reversibility": {
+          "enum": [
+            "automatic",
+            "compensatable",
+            "irreversible",
+            "not-applicable"
+          ]
+        },
+        "environments": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "dev",
+              "staging",
+              "production"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "inputSchema": {
+          "type": "object"
+        },
+        "requiredPermission": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "compensation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effect": {
+                "const": "read"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reversibility": {
+                "const": "not-applicable"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reversibility": {
+                "enum": [
+                  "automatic",
+                  "compensatable",
+                  "irreversible"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reversibility": {
+                "enum": [
+                  "automatic",
+                  "compensatable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "compensation"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

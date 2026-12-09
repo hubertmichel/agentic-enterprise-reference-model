@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.planete-it.example/aerm/v0.2/bundle.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "objects"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "aerm.planete-it/v0.2"
+    },
+    "objects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/intent.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/agent.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/delegation.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/capability.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/policy.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/knowledge-asset.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/context.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/action.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/evidence.schema.json"
+          },
+          {
+            "$ref": "https://schemas.planete-it.example/aerm/v0.2/learning-event.schema.json"
+          }
+        ]
+      }
+    }
+  }
+}

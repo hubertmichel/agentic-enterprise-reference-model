@@ -1,0 +1,236 @@
+{
+  "apiVersion": "aerm.planete-it/v0.2",
+  "objects": [
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Intent",
+      "metadata": {
+        "id": "restore-service",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "objective": "Rétablir le frontend de staging",
+        "domain": "RUN",
+        "successCriteria": [
+          "health-check-passed",
+          "error-rate-within-slo"
+        ],
+        "createdAt": "2026-12-09T12:00:00Z"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Agent",
+      "metadata": {
+        "id": "sre-agent",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "principalId": "demo-principal-sre",
+        "status": "active",
+        "role": "Diagnostic et remédiation"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Capability",
+      "metadata": {
+        "id": "restart-workload",
+        "version": 1
+      },
+      "spec": {
+        "owner": "platform-owner",
+        "description": "Redémarrage contrôlé d’une instance de staging",
+        "effect": "write",
+        "risk": "low",
+        "reversibility": "compensatable",
+        "environments": [
+          "staging"
+        ],
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "instance"
+          ],
+          "properties": {
+            "instance": {
+              "const": "frontend-01"
+            }
+          }
+        },
+        "requiredPermission": "workload.restart",
+        "compensation": "Escalade et procédure de récupération testée"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Policy",
+      "metadata": {
+        "id": "staging-cap",
+        "version": 1
+      },
+      "spec": {
+        "owner": "security-owner",
+        "status": "active",
+        "effect": "cap-autonomy",
+        "environments": [
+          "staging"
+        ],
+        "capabilities": [],
+        "maximumLevel": "A4",
+        "rationale": "Préautorisation bornée"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Delegation",
+      "metadata": {
+        "id": "sre-restart",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "intent": {
+          "id": "restore-service",
+          "version": 1
+        },
+        "agent": {
+          "id": "sre-agent",
+          "version": 1
+        },
+        "scope": {
+          "environment": "staging",
+          "resources": [
+            "frontend-01"
+          ]
+        },
+        "allowedCapabilities": [
+          {
+            "id": "restart-workload",
+            "version": 1
+          }
+        ],
+        "deniedCapabilities": [],
+        "policies": [
+          {
+            "id": "staging-cap",
+            "version": 1
+          }
+        ],
+        "maximumLevel": "A4",
+        "validFrom": "2026-12-09T12:00:00Z",
+        "validUntil": "2026-12-10T12:00:00Z",
+        "status": "active",
+        "budgets": {
+          "maxAttempts": 1,
+          "maxDurationSeconds": 300,
+          "maxAffectedResources": 1,
+          "maxCostMinorUnits": 100,
+          "currency": "EUR"
+        },
+        "approval": {
+          "requiredEnvironments": [
+            "production"
+          ],
+          "requireForIrreversible": true
+        },
+        "verification": {
+          "verifierId": "health-monitor",
+          "criteria": [
+            "health-check-passed",
+            "error-rate-within-slo"
+          ],
+          "windowSeconds": 120
+        },
+        "escalationOwner": "ops-owner"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "KnowledgeAsset",
+      "metadata": {
+        "id": "restart-runbook",
+        "version": 1
+      },
+      "spec": {
+        "owner": "ops-owner",
+        "title": "Procédure de redémarrage",
+        "status": "approved",
+        "classification": "internal",
+        "source": "urn:demo:runbook:1",
+        "contentDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reviewer": "independent-reviewer",
+        "reviewedAt": "2026-12-09T12:00:00Z",
+        "validUntil": "2026-12-10T12:00:00Z"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Context",
+      "metadata": {
+        "id": "incident-context",
+        "version": 1
+      },
+      "spec": {
+        "intent": {
+          "id": "restore-service",
+          "version": 1
+        },
+        "knowledgeAssets": [
+          {
+            "id": "restart-runbook",
+            "version": 1
+          }
+        ],
+        "observedAt": "2026-12-09T12:00:00Z",
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "apiVersion": "aerm.planete-it/v0.2",
+      "kind": "Action",
+      "metadata": {
+        "id": "restart-001",
+        "version": 1
+      },
+      "spec": {
+        "intent": {
+          "id": "restore-service",
+          "version": 1
+        },
+        "agent": {
+          "id": "sre-agent",
+          "version": 1
+        },
+        "delegation": {
+          "id": "sre-restart",
+          "version": 1
+        },
+        "capability": {
+          "id": "restart-workload",
+          "version": 1
+        },
+        "context": {
+          "id": "incident-context",
+          "version": 1
+        },
+        "environment": "staging",
+        "resources": [
+          "frontend-01"
+        ],
+        "parameters": {
+          "instance": "frontend-01"
+        },
+        "requestedLevel": "A4",
+        "requestedAt": "2026-12-09T12:01:00Z",
+        "idempotencyKey": "restart-001",
+        "digest": "22d5e799af373d3c1fa1c0b84cee560d8483d29c8946643c56bda9da8c8ff81a",
+        "status": "proposed"
+      }
+    }
+  ]
+}
