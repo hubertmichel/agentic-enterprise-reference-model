@@ -105,6 +105,21 @@ Le rapport agrège les décisions, les approbations et les exécutions consigné
 
 Les durées d’exécution et de vérification sont mesurées pendant les appels locaux, sur une horloge monotone. Chaque durée indique le nombre d’échantillons, le total et le maximum en nanosecondes. Les anciennes entrées du journal alimentent les compteurs. Seules les entrées instrumentées fournissent des échantillons de durée.
 
+## Boucle d’apprentissage locale
+
+```bash
+python pilot_run.py > run-evidence.json
+printf '%s\n' 'Vérifier la santé de l’instance après le redémarrage.' > runbook.txt
+python learning.py propose run-evidence.json --content runbook.txt \
+  --title 'Contrôle après redémarrage' --summary 'Capitaliser le contrôle de santé vérifié' \
+  --valid-until 2026-12-10T12:00:00Z > learning-proposal.json
+python learning.py approve learning-proposal.json --content runbook.txt \
+  --reviewer knowledge-reviewer --reviewed-at 2026-12-09T12:02:30Z > learning-reviewed.json
+python validate.py learning-reviewed.json
+```
+
+Le dossier associe l’action exécutée, ses preuves et l’empreinte du contenu à un `LearningEvent` et à un `KnowledgeAsset` candidat. La commande d’approbation compare l’empreinte du contenu et exige un réviseur déclaré distinct du propriétaire, de l’agent et de l’exécuteur. Le test d’intégration montre le refus du candidat et l’exécution d’une nouvelle action après revue. Dans ce laboratoire, l’horodatage de revue suit l’horloge simulée du pilote.
+
 ## Publication et licence
 
 Dépôt public : https://github.com/hubertmichel/agentic-enterprise-reference-model
