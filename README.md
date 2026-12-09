@@ -1,4 +1,4 @@
-# Agentic Enterprise Reference Model — AERM v0.3.0
+# Agentic Enterprise Reference Model — AERM v0.3.1
 
 **Planete IT · Michel Hubert · Décembre 2026**  
 *Architecting the Human Governed Enterprise*  

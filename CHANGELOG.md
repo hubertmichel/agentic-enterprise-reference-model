@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-09 — durcissement du prototype
+
+- Copie profonde des actions à l’entrée des opérations d’approbation, de décision et d’exécution.
+- Normalisation de l’expiration avant signature des permis et traitement des entrées d’audit illisibles.
+- Escalade avec reçu d’audit lorsqu’un résultat d’exécution ne peut pas être représenté en JSON canonique.
+
 ## 0.3.0 — 2026-12-09 — prototype local
 
 - Registre autoritatif, PDP, PEP, approbation par propriétaire, permis HMAC à usage unique et réévaluation.

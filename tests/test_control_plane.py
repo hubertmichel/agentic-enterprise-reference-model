@@ -1,4 +1,5 @@
 import copy, sqlite3, tempfile, unittest
+import json
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
@@ -69,6 +70,31 @@ class ControlPlaneTests(unittest.TestCase):
         self.assertCountEqual(result,['VERIFIED','DENIED']); self.assertEqual(self.state['calls'],1)
     def test_verifier_failure(self):
         self.cp.handlers[('restart-workload',1)]['verify']=lambda p,r:False; self.assertEqual(self.execute(self.decide()['permit'])['status'],'ESCALATE')
+    def test_unserializable_result_is_escalated_and_audited(self):
+        handler = self.cp.handlers[('restart-workload', 1)]
+        simulate = handler['execute']
+
+        def execute_with_unserializable_result(parameters):
+            simulate(parameters)
+            return object()
+
+        with patch.dict(handler, execute=execute_with_unserializable_result):
+            permit = self.decide()['permit']
+            result = self.execute(permit)
+
+        self.assertEqual(result['status'], 'ESCALATE')
+        self.assertEqual(result['execution'], 'SUCCEEDED')
+        with self.cp.tx() as c:
+            row = c.execute(
+                'SELECT body FROM audit WHERE seq = ?', (result['evidence']['seq'],)
+            ).fetchone()
+        entry = json.loads(row['body'])
+        self.assertEqual(entry['event'], 'execution.result')
+        self.assertIsNone(entry['result_digest'])
+        self.assertFalse(entry['verified'])
+        self.assertTrue(self.cp.verify_audit())
+        self.assertEqual(self.execute(permit)['status'], 'DENIED')
+        self.assertEqual(self.state['calls'], 1)
     def test_audit_tamper(self):
         self.decide(); c=sqlite3.connect(self.cp.path); c.execute("UPDATE audit SET body='{}' WHERE seq=1"); c.commit(); c.close(); self.assertFalse(self.cp.verify_audit())
     def test_audit_malformed_body(self):
