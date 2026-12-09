@@ -1,6 +1,7 @@
 import copy, sqlite3, tempfile, unittest
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 from demo_control_plane import fixture
 from validate import digest
 
@@ -33,6 +34,23 @@ class ControlPlaneTests(unittest.TestCase):
         self.change(requestedLevel='A3'); self.assertEqual(self.decide()['decision'],'REQUIRE_APPROVAL'); self.assertFalse(self.cp.approve(self.t['agent'],self.a)); self.assertTrue(self.cp.approve(self.t['owner'],self.a)); self.assertEqual(self.execute(self.decide()['permit'])['status'],'VERIFIED')
     def test_approval_invalidated(self):
         self.change(requestedLevel='A3'); self.cp.approve(self.t['owner'],self.a); self.install(); self.assertEqual(self.decide()['decision'],'REQUIRE_APPROVAL')
+    def test_action_snapshot_used_for_each_evaluation(self):
+        self.change(requestedLevel='A3')
+        with patch.object(self.cp, '_evaluate', wraps=self.cp._evaluate) as evaluate:
+            self.assertTrue(self.cp.approve(self.t['owner'], self.a))
+            permit = self.decide()['permit']
+            self.assertEqual(self.execute(permit)['status'], 'VERIFIED')
+        self.assertEqual(evaluate.call_count, 3)
+        for call in evaluate.call_args_list:
+            snapshot = call.args[2]
+            self.assertEqual(snapshot, self.a)
+            self.assertIsNot(snapshot['spec']['parameters'], self.a['spec']['parameters'])
+    def test_valid_permit_with_integer_clock(self):
+        now = int(self.cp.clock())
+        self.cp.clock = lambda: now
+        decision = self.decide()
+        self.assertEqual(decision['decision'], 'ALLOW')
+        self.assertEqual(self.execute(decision['permit'])['status'], 'VERIFIED')
     def test_expired_permit(self):
         p=self.decide()['permit']; now=self.cp.clock(); self.cp.clock=lambda:now+61; self.assertEqual(self.execute(p)['status'],'DENIED')
     def test_current_expiration(self):
@@ -53,6 +71,12 @@ class ControlPlaneTests(unittest.TestCase):
         self.cp.handlers[('restart-workload',1)]['verify']=lambda p,r:False; self.assertEqual(self.execute(self.decide()['permit'])['status'],'ESCALATE')
     def test_audit_tamper(self):
         self.decide(); c=sqlite3.connect(self.cp.path); c.execute("UPDATE audit SET body='{}' WHERE seq=1"); c.commit(); c.close(); self.assertFalse(self.cp.verify_audit())
+    def test_audit_malformed_body(self):
+        for body in ('{', None):
+            with self.subTest(body=body):
+                with self.cp.tx() as c:
+                    c.execute('UPDATE audit SET body = ? WHERE seq = 1', (body,))
+                self.assertFalse(self.cp.verify_audit())
     def test_invalid_action(self): self.assertEqual(self.cp.decide(self.t['agent'],{'spec':None})['decision'],'DENY')
     def test_changed_target(self):
         self.change(parameters={'instance':'other'}); self.assertEqual(self.decide()['decision'],'DENY')
