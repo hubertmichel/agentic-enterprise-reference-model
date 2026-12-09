@@ -130,6 +130,7 @@ class ControlPlane:
             return 'DENY',str(exc),None,None
 
     def approve(self, token, action):
+        action = deepcopy(action)
         owner=self._identity(token)
         with self.tx() as c:
             # Resolve the subject from the operator registry, not a shared agent secret.
@@ -147,12 +148,14 @@ class ControlPlane:
             return True
 
     def decide(self, token, action):
+        action = deepcopy(action)
         identity=self._identity(token)
         with self.tx() as c:
             decision,reason,rev,d=self._evaluate(c,identity,action)
             permit=None
             if decision=='ALLOW':
-                nonce=secrets.token_urlsafe(24); expires=min(self.clock()+60,dt(d['validUntil']).timestamp())
+                nonce = secrets.token_urlsafe(24)
+                expires = float(min(self.clock() + 60, dt(d['validUntil']).timestamp()))
                 payload=[nonce,action['spec']['digest'],rev,identity['id'],expires]
                 c.execute('INSERT INTO permits(id,action_digest,revision,principal,expires) VALUES (?,?,?,?,?)',payload)
                 permit=nonce+'.'+self._mac(payload)
@@ -160,6 +163,7 @@ class ControlPlane:
             return {'decision':decision,'reason':reason,'permit':permit}
 
     def execute(self,token,action,permit):
+        action = deepcopy(action)
         identity=self._identity(token)
         with self.tx() as c:
             decision,reason,rev,d=self._evaluate(c,identity,action)
@@ -192,6 +196,14 @@ class ControlPlane:
             previous=''; seq=0
             for row in c.execute('SELECT * FROM audit ORDER BY seq'):
                 seq+=1
-                if row['seq']!=seq or row['previous']!=previous or not hmac.compare_digest(row['mac'],self._mac([seq,previous,json.loads(row['body'])])): return False
+                if row['seq'] != seq or row['previous'] != previous:
+                    return False
+                try:
+                    body = json.loads(row['body'])
+                    expected_mac = self._mac([seq, previous, body])
+                    if not hmac.compare_digest(row['mac'], expected_mac):
+                        return False
+                except (TypeError, ValueError):
+                    return False
                 previous=row['mac']
             return True
