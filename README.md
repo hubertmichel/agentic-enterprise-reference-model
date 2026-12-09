@@ -47,6 +47,17 @@ python -m unittest discover -s tests -v
 
 Le prototype conserve les contrats v0.2. Le registre est provisionné par un administrateur de confiance ; le PDP évalue une action, le PEP réévalue et réserve le budget avant d'appeler un exécuteur simulé. Voir [spécification v0.3 et limites](specification/AERM-Control-Plane-v03.md).
 
+## Pilote RUN de la v0.4
+
+```bash
+python pilot_run.py > run-evidence.json
+python validate.py run-evidence.json
+```
+
+Le pilote simule le redémarrage d’une instance de staging avec approbation du propriétaire, autorisation par permis à usage unique et contrôle de santé. Il vérifie le refus de rejeu et l’intégrité du journal SQLite local avant d’exporter l’action exécutée et ses quatre objets `Evidence` v0.2.
+
+Le scénario utilise une horloge simulée et des identités de laboratoire. Le prototype contrôle l’intégrité de son journal HMAC avant l’export. Le validateur hors ligne contrôle la structure et la cohérence du fichier exporté.
+
 ## Publication et licence
 
 Dépôt public : https://github.com/hubertmichel/agentic-enterprise-reference-model
