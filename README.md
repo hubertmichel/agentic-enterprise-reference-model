@@ -1,4 +1,4 @@
-# Agentic Enterprise Reference Model — AERM v0.3.1
+# Agentic Enterprise Reference Model — AERM v0.4.0
 
 **Planete IT · Michel Hubert · Décembre 2026**  
 *Architecting the Human Governed Enterprise*  
@@ -7,6 +7,8 @@ Statut : draft technique, non certifié.
 L'agent opère. L'humain gouverne. L'entreprise apprend.
 
 L'AERM traduit le Manifeste de l'entreprise agentique en une architecture logique indépendante des éditeurs. La v0.2 formalise dix objets, leurs contrats JSON Schema (Draft 2020-12), leur assemblage et des règles de cohérence vérifiables hors ligne. La v0.3 ajoute un prototype local de Control Plane, sans accès cloud ni garantie de production.
+
+La v0.4 met ce Control Plane en pratique avec trois pilotes locaux. RUN simule un redémarrage, BUILD prépare un brouillon de pull request et BUSINESS prépare une réponse client fictive. Chaque pilote exporte un dossier de preuves vérifiable hors ligne.
 
 ## Démarrage rapide
 
@@ -75,6 +77,10 @@ python validate.py business-evidence.json
 ```
 
 Le pilote prépare une réponse pour le dossier fictif `customer-case-01`. Le propriétaire approuve l’action A3. Le Control Plane autorise la création d’un brouillon temporaire, puis le vérificateur relit son contenu. Le pilote exporte les quatre objets `Evidence` associés à l’action. Le brouillon reste local.
+
+## Raccordement à Knowledge Factory
+
+L’import local de Knowledge Factory reçoit le fichier Evidence et les faits expurgés du même cas. Il contrôle la cohérence du dossier et la présence de quatre résultats positifs pour l’approbation, l’autorisation, l’exécution et la vérification. Il produit une proposition qui référence l’action et l’empreinte SHA-256 du fichier de preuves. La proposition suit le circuit de revue des connaissances. Voir [la procédure de recette et les empreintes des trois scénarios fictifs](specification/AERM-v04-qualification.md).
 
 ## Publication et licence
 
