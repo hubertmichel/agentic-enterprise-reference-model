@@ -11,7 +11,7 @@
 
 Convention provisoire reprise de la v0.1 ; harmonisation NRHI avant v1.0. Ces niveaux ne sont pas un score de maturité. Une interdiction impérative prime sur toute approbation et tout budget.
 
-## Contrôle cible v0.3 (non livré)
+## Contrôle cible v0.3 (prototype partiel : voir AERM-Control-Plane-v03.md)
 
 1. Authentifier le principal et charger les versions autoritatives des contrats.
 2. Résoudre toutes les politiques applicables, y compris les règles globales, sans faire confiance à la liste proposée par l'agent.

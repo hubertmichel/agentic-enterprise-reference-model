@@ -2,7 +2,7 @@
 
 - v0.1 : architecture logique, sept couches, trois plans transverses.
 - v0.2 : contrats, exemples fictifs, validation locale et CI à exécuter après import.
-- v0.3 : Control Plane, registre autoritatif, PDP/PEP, identité, signatures, révocation, budgets atomiques et tests d'attaque.
+- v0.3 : prototype local Control Plane livré ; intégration IAM, contrôle distribué et audit externe à réaliser avant production.
 - v0.4 : implémentations de référence BUILD/RUN/BUSINESS, intégration de Knowledge Factory.
 - v0.5 : assurance, mesures et boucle d'apprentissage validée.
 - v0.9 : revue externe, interopérabilité et recette multi-domaines.
@@ -17,4 +17,4 @@
 | Atelier ADLC | Intent, Action, Evidence |
 | Azure SRE Agent | Action, Evidence, LearningEvent |
 
-Ces intégrations ne sont pas réalisées dans la v0.2. Les plateformes existantes ne sont pas modifiées.
+Ces intégrations ne sont pas réalisées dans la v0.3. Les plateformes existantes ne sont pas modifiées.
