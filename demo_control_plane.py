@@ -1,4 +1,5 @@
 """No cloud calls. The demo uses an isolated simulated workload."""
+import argparse
 import hashlib, json, secrets, tempfile
 from pathlib import Path
 from datetime import datetime, timezone
@@ -34,10 +35,18 @@ def fixture(path):
     return cp,tokens,b,action,state
 
 if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--metrics', action='store_true', help='emit the audit metrics as JSON')
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as d:
         cp,t,b,a,state=fixture(Path(d)/'control.db')
         decision=cp.decide(t['agent'],a)
-        print('PDP:',decision['decision'])
-        print('PEP:',cp.execute(t['agent'],a,decision['permit'])['status'])
-        print('Replay:',cp.execute(t['agent'],a,decision['permit'])['status'])
-        print('Calls:',state['calls'],'Audit valid:',cp.verify_audit())
+        execution = cp.execute(t['agent'], a, decision['permit'])
+        replay = cp.execute(t['agent'], a, decision['permit'])
+        if args.metrics:
+            print(json.dumps(cp.operational_metrics(), indent=2))
+        else:
+            print('PDP:', decision['decision'])
+            print('PEP:', execution['status'])
+            print('Replay:', replay['status'])
+            print('Calls:', state['calls'], 'Audit valid:', cp.verify_audit())

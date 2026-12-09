@@ -95,6 +95,16 @@ Le rapport valide chaque dossier AERM, compte les preuves par action et signale 
 
 Les intervalles sont calculés à partir des horodatages déclarés dans les preuves. Pour les pilotes, ces horodatages proviennent d’une horloge simulée. La validation porte sur la structure et la cohérence du dossier.
 
+## Mesures d’exploitation du Control Plane
+
+```bash
+python demo_control_plane.py --metrics
+```
+
+Le rapport agrège les décisions, les approbations et les exécutions consignées dans le journal HMAC local. Le compteur `without_result` indique combien de réservations n’ont pas encore de résultat enregistré. Il peut inclure une action en cours ou une exécution interrompue.
+
+Les durées d’exécution et de vérification sont mesurées pendant les appels locaux, sur une horloge monotone. Chaque durée indique le nombre d’échantillons, le total et le maximum en nanosecondes. Les anciennes entrées du journal alimentent les compteurs. Seules les entrées instrumentées fournissent des échantillons de durée.
+
 ## Publication et licence
 
 Dépôt public : https://github.com/hubertmichel/agentic-enterprise-reference-model
