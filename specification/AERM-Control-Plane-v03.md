@@ -40,6 +40,7 @@ sequenceDiagram
 - ALLOW issues a permit bound to the principal, digest, snapshot revision and expiry (60 seconds maximum). It is not proof of execution.
 - The PEP verifies HMAC and stored permit, checks current state again and consumes the permit and reserves costs, duration estimates, attempts and distinct resource targets in one SQLite write transaction. Replay and concurrent overbooking are rejected. Reservation is conservative and not refunded on failure. Budgets are cumulative per delegation ID, including across revisions.
 - Exécution simulée uniquement ; le vérificateur de laboratoire est un callable distinct. Le résultat est VERIFIED ou ESCALATE. Le journal enregistre des HMAC chaînés ; la vérification détecte les modifications internes avec la clé intacte.
+- En v0.3.1, un résultat non sérialisable en JSON canonique entraîne une escalade. Le reçu conserve l'état de l'exécution et indique une empreinte de résultat nulle. Le permis reste consommé et la réservation est conservée.
 
 ## Limitations and production exit criteria
 

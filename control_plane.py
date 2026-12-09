@@ -184,11 +184,22 @@ class ControlPlane:
         except Exception:
             result=None; execution='FAILED'
         try:
-            verified=execution=='SUCCEEDED' and h['verify'](deepcopy(s['parameters']),deepcopy(result)) is True
+            result_digest = sha(result)
+        except (TypeError, ValueError, RecursionError):
+            result_digest = None
+        try:
+            verified = (
+                execution == 'SUCCEEDED'
+                and result_digest is not None
+                and h['verify'](deepcopy(s['parameters']), deepcopy(result)) is True
+            )
         except Exception:
             verified=False
         with self.tx() as c:
-            receipt=self._audit(c,'execution.result',digest=s['digest'],execution=execution,verified=verified,result_digest=sha(result))
+            receipt = self._audit(
+                c, 'execution.result', digest=s['digest'], execution=execution,
+                verified=verified, result_digest=result_digest,
+            )
         return {'status':'VERIFIED' if verified else 'ESCALATE','execution':execution,'evidence':receipt}
 
     def verify_audit(self):
