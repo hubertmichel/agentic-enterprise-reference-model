@@ -20,6 +20,10 @@ jobs:
             python "pilot_$pilot.py" > "$export_path"
             python validate.py "$export_path"
           done
+      - name: Assess pilot evidence
+        run: |
+          python assurance.py "$RUNNER_TEMP/run-evidence.json" \
+            "$RUNNER_TEMP/build-evidence.json" "$RUNNER_TEMP/business-evidence.json"
       - run: |
           for example in examples/*.json; do
             python validate.py "$example"
