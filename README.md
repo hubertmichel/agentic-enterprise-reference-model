@@ -67,6 +67,15 @@ python validate.py build-evidence.json
 
 Le pilote reprend le scénario `create-pr` pour la cible fictive `repo-staging`. Après approbation du propriétaire, il crée un brouillon dans un répertoire temporaire, relit le fichier pour vérifier son contenu et exporte les quatre objets `Evidence` de l’exécution simulée. La génération du brouillon s’effectue localement et sans accès réseau.
 
+## Pilote BUSINESS de la v0.4
+
+```bash
+python pilot_business.py > business-evidence.json
+python validate.py business-evidence.json
+```
+
+Le pilote prépare une réponse pour le dossier fictif `customer-case-01`. Le propriétaire approuve l’action A3. Le Control Plane autorise la création d’un brouillon temporaire, puis le vérificateur relit son contenu. Le pilote exporte les quatre objets `Evidence` associés à l’action. Le brouillon reste local.
+
 ## Publication et licence
 
 Dépôt public : https://github.com/hubertmichel/agentic-enterprise-reference-model
